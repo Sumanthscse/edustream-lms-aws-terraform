@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>EduStream Pro · Learning Management System</title>
+<meta name="description" content="EduStream Pro — an editorial-grade learning management system with student, teacher and admin portals." />
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      fontFamily: {
+        display: ['Fraunces', 'serif'],
+        sans:    ['Inter', 'sans-serif'],
+        mono:    ['JetBrains Mono', 'monospace'],
+      },
+      colors: {
+        bg:        '#0b1014',
+        surface:   '#10171d',
+        elevated:  '#141c24',
+        border:    '#1f2a33',
+        ink:       '#eef0e8',
+        muted:     '#8b97a3',
+        primary:   '#1ad19a',
+        primaryDk: '#0f7a5a',
+        gold:      '#f1b454',
+        danger:    '#ef4444',
+      },
+      backgroundImage: {
+        'grad-emerald':   'linear-gradient(135deg,#0f7a5a 0%,#1ad19a 100%)',
+        'grad-editorial': 'linear-gradient(180deg,#0b1014 0%,#0d141a 100%)',
+        'grad-card':      'linear-gradient(180deg,#141c24 0%,#10171d 100%)',
+        'grad-hero':      'radial-gradient(ellipse at top left,rgba(26,209,154,.18),transparent 55%),radial-gradient(ellipse at bottom right,rgba(241,180,84,.10),transparent 50%),linear-gradient(180deg,#0b1014,#080c10)',
+      },
+      boxShadow: {
+        glow:   '0 0 0 1px rgba(26,209,154,.4),0 0 32px rgba(26,209,154,.25)',
+        card:   '0 1px 0 0 rgba(255,255,255,.04) inset,0 12px 30px -16px rgba(0,0,0,.6)',
+      }
+    }
+  }
+}
+</script>
+<style>
+  html { background:#0b1014; min-height:100%; }
+  body { min-height:100vh; margin:0; }
+  body { font-family:'Inter',sans-serif; background:#0b1014; color:#eef0e8;
+    background-image: radial-gradient(1200px 600px at 0% -10%, rgba(15,122,90,.10), transparent 60%),
+                      radial-gradient(900px 500px at 100% 0%, rgba(241,180,84,.05), transparent 60%);
+    background-attachment: fixed;
+  }
+  .font-display { font-family:'Fraunces',serif; font-optical-sizing:auto; }
+  .font-mono    { font-family:'JetBrains Mono',monospace; }
+  .surface-elevated { background:linear-gradient(180deg,#141c24,#10171d); border:1px solid #1f2a33;
+    box-shadow:0 1px 0 0 rgba(255,255,255,.04) inset, 0 12px 30px -16px rgba(0,0,0,.6); }
+  .editorial-rule { background-image:linear-gradient(90deg,#1f2a33 0%,transparent 100%); height:1px; }
+  .grain { position:relative; }
+  .grain::before { content:""; position:absolute; inset:0; pointer-events:none; opacity:.04;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"); }
+  .text-balance { text-wrap:balance; } .text-pretty { text-wrap:pretty; }
+  ::selection { background:rgba(26,209,154,.35); }
+  .view { display:none !important; }
+  .view.active { display:block !important; }
+  .tab-active { background:#141c24; border:1px solid #1f2a33; color:#eef0e8; }
+  .scrollbar-thin::-webkit-scrollbar { width:6px; height:6px; }
+  .scrollbar-thin::-webkit-scrollbar-thumb { background:#1f2a33; border-radius:3px; }
+  input,select,textarea { background:#0d141a; border:1px solid #1f2a33; color:#eef0e8; border-radius:6px; padding:.55rem .75rem; width:100%; outline:none; }
+  input:focus,select:focus,textarea:focus { border-color:#1ad19a; box-shadow:0 0 0 3px rgba(26,209,154,.15); }
+  .btn { display:inline-flex; align-items:center; gap:.5rem; padding:.6rem 1rem; border-radius:8px; font-size:.875rem; font-weight:500; transition:all .2s; cursor:pointer; border:1px solid transparent; }
+  .btn-primary { background:linear-gradient(135deg,#0f7a5a,#1ad19a); color:#0b1014; box-shadow:0 0 0 1px rgba(26,209,154,.4),0 0 32px rgba(26,209,154,.25); }
+  .btn-primary:hover { opacity:.95; }
+  .btn-ghost   { color:#8b97a3; }
+  .btn-ghost:hover { color:#eef0e8; background:#141c24; }
+  .btn-outline { border-color:#1f2a33; background:rgba(16,23,29,.4); color:#eef0e8; }
+  .btn-outline:hover { background:#141c24; }
+  .badge { display:inline-flex; align-items:center; gap:.25rem; padding:.2rem .5rem; border-radius:4px; font-size:.65rem; letter-spacing:.18em; text-transform:uppercase; font-family:'JetBrains Mono',monospace; }
+  .progress { height:4px; border-radius:9999px; background:#1f2a33; overflow:hidden; }
+  .progress > div { height:100%; background:linear-gradient(135deg,#0f7a5a,#1ad19a); transition:width .3s; }
+  .ring-emerald { box-shadow:0 0 0 1px rgba(26,209,154,.4),0 0 32px rgba(26,209,154,.25); }
+  .nav-link { display:flex; align-items:center; gap:.75rem; padding:.55rem .75rem; border-radius:6px; font-size:.875rem; color:#8b97a3; transition:all .2s; cursor:pointer; border:1px solid transparent; }
+  .nav-link:hover { background:#141c24; color:#eef0e8; }
+  .nav-link.active { background:#141c24; color:#eef0e8; border-color:#1f2a33; }
+  .modal-bg { background:rgba(8,12,16,.85); backdrop-filter:blur(8px); }
+  .toast { position:fixed; top:1rem; right:1rem; z-index:60; max-width:24rem; }
+  details > summary { list-style:none; cursor:pointer; }
+  details > summary::-webkit-details-marker { display:none; }
+  .lesson-row { transition:background .15s; cursor:pointer; }
+  .lesson-row:hover { background:#141c24; }
+  .lesson-row.playing { background:rgba(26,209,154,.08); border-left:2px solid #1ad19a; }
+  iframe { border:0; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+  .fade-in { animation: fadeIn .4s cubic-bezier(.22,1,.36,1) both; }
+</style>
+</head>
+<body class="min-h-screen">
+
+<!-- ============= TOAST ============= -->
+<div id="toast" class="toast hidden">
+  <div class="surface-elevated rounded-lg p-4 shadow-card">
+    <div id="toast-title" class="font-medium text-sm"></div>
+    <div id="toast-desc"  class="text-xs text-muted mt-1"></div>
+  </div>
+</div>
+
+<!-- ============= LANDING ============= -->
+<section id="view-landing" class="view active fade-in">
+  <header class="relative z-20">
+    <div class="max-w-7xl mx-auto px-6 flex items-center justify-between py-5">
+      <div class="flex items-center gap-2.5">
+        <div class="h-9 w-9 rounded-md bg-grad-emerald grid place-items-center shadow-glow">
+          <i data-lucide="graduation-cap" class="w-5 h-5 text-bg"></i>
+        </div>
+        <div>
+          <div class="font-display text-lg leading-none">EduStream</div>
+          <div class="text-[10px] uppercase tracking-[0.22em] text-muted mt-1">Pro · LMS</div>
+        </div>
+      </div>
+      <nav class="hidden md:flex items-center gap-8 text-sm text-muted">
+        <a href="#features" class="hover:text-ink">Platform</a>
+        <a href="#stats"    class="hover:text-ink">Outcomes</a>
+        <a href="#editorial" class="hover:text-ink">Editorial</a>
+      </nav>
+      <button onclick="showView('login')" class="btn btn-primary">
+        Sign in <i data-lucide="arrow-right" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </header>
+
+  <section class="relative bg-grad-hero grain overflow-hidden">
+    <div class="max-w-7xl mx-auto px-6 relative z-10 py-20 md:py-32 grid md:grid-cols-12 gap-10 items-end">
+      <div class="md:col-span-7 space-y-7">
+        <div class="text-[10px] uppercase tracking-[0.32em] text-primary font-mono flex items-center gap-3">
+          <span class="h-px w-10 bg-primary inline-block"></span> The Quarterly · Vol IV
+        </div>
+        <h1 class="font-display text-5xl md:text-7xl leading-[1.02] text-balance">
+          Education, <em class="text-primary not-italic font-display">engineered</em>.<br>
+          A learning platform for the modern institution.
+        </h1>
+        <p class="text-muted text-lg max-w-xl text-pretty leading-relaxed">
+          EduStream Pro is a rigorous, instructor-led LMS used by universities, bootcamps and
+          corporate academies. Curated curricula. Measured outcomes. No filler.
+        </p>
+        <div class="flex flex-wrap items-center gap-3">
+          <button onclick="showView('login')" class="btn btn-primary">Open the studio <i data-lucide="arrow-right" class="w-4 h-4"></i></button>
+          <a href="#features" class="btn btn-outline">Browse the platform</a>
+        </div>
+      </div>
+      <div class="md:col-span-5">
+        <div class="surface-elevated rounded-xl p-6 space-y-5 backdrop-blur">
+          <div class="flex items-center justify-between">
+            <div class="text-[10px] uppercase tracking-[0.2em] text-muted">Live cohort</div>
+            <div class="flex items-center gap-1.5">
+              <span class="h-1.5 w-1.5 rounded-full bg-primary animate-pulse"></span>
+              <span class="text-[10px] uppercase tracking-[0.2em] text-primary">Streaming</span>
+            </div>
+          </div>
+          <div>
+            <div class="font-display text-2xl">Advanced React Architecture</div>
+            <div class="text-sm text-muted mt-1">Dr. Elena Marsh · Module 03 of 12</div>
+          </div>
+          <div class="aspect-video rounded-lg bg-gradient-to-br from-primaryDk/40 to-bg border border-border grid place-items-center relative overflow-hidden grain">
+            <div class="h-14 w-14 rounded-full bg-grad-emerald grid place-items-center shadow-glow z-10">
+              <div style="width:0;height:0;border-top:8px solid transparent;border-bottom:8px solid transparent;border-left:14px solid #0b1014;margin-left:4px;"></div>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-4 pt-2 border-t border-border">
+            <div><div class="font-display text-xl">4,128</div><div class="text-[10px] uppercase tracking-[0.18em] text-muted mt-0.5">Enrolled</div></div>
+            <div><div class="font-display text-xl">28h</div><div class="text-[10px] uppercase tracking-[0.18em] text-muted mt-0.5">Runtime</div></div>
+            <div><div class="font-display text-xl">4.9</div><div class="text-[10px] uppercase tracking-[0.18em] text-muted mt-0.5">Rating</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="max-w-7xl mx-auto px-6 py-24 border-t border-border">
+    <div class="grid md:grid-cols-12 gap-10">
+      <div class="md:col-span-4 space-y-4">
+        <div class="text-[10px] uppercase tracking-[0.3em] text-primary font-mono">Platform</div>
+        <h2 class="font-display text-4xl text-balance">A complete teaching infrastructure.</h2>
+        <p class="text-muted">From enrollment to assessment, every primitive a serious institution needs.</p>
+      </div>
+      <div class="md:col-span-8 grid sm:grid-cols-2 gap-4" id="features-grid"></div>
+    </div>
+  </section>
+
+  <section id="stats" class="border-y border-border bg-surface/40">
+    <div class="max-w-7xl mx-auto px-6 py-16 grid sm:grid-cols-2 lg:grid-cols-4 gap-10">
+      <div><div class="font-display text-5xl">42,180</div><div class="editorial-rule my-3"></div><div class="text-[10px] uppercase tracking-[0.22em] text-muted">Active learners</div></div>
+      <div><div class="font-display text-5xl">1,240</div><div class="editorial-rule my-3"></div><div class="text-[10px] uppercase tracking-[0.22em] text-muted">Live courses</div></div>
+      <div><div class="font-display text-5xl">98%</div><div class="editorial-rule my-3"></div><div class="text-[10px] uppercase tracking-[0.22em] text-muted">Completion</div></div>
+      <div><div class="font-display text-5xl">4.9</div><div class="editorial-rule my-3"></div><div class="text-[10px] uppercase tracking-[0.22em] text-muted">Mean rating</div></div>
+    </div>
+  </section>
+
+  <section id="editorial" class="max-w-7xl mx-auto px-6 py-24">
+    <div class="max-w-3xl">
+      <div class="text-[10px] uppercase tracking-[0.3em] text-primary font-mono mb-4">A note from the editors</div>
+      <p class="font-display text-3xl md:text-4xl leading-snug text-balance">
+        "We built EduStream Pro because the existing tools optimised for engagement, not understanding.
+        Our learners watch less video, read more, and finish more often. That is the metric that matters."
+      </p>
+      <div class="mt-6 text-sm text-muted">— The EduStream Editorial Board</div>
+      <div class="mt-10">
+        <button onclick="showView('login')" class="btn btn-primary">Begin · Free for students <i data-lucide="arrow-right" class="w-4 h-4"></i></button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="border-t border-border py-10">
+    <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-muted">
+      <div>© 2026 EduStream Pro · Stockholm</div>
+      <div class="font-mono uppercase tracking-widest">Built for serious learners</div>
+    </div>
+  </footer>
+</section>
+
+<!-- ============= LOGIN ============= -->
+<section id="view-login" class="view min-h-screen grid lg:grid-cols-2 fade-in">
+  <div class="relative hidden lg:flex flex-col justify-between p-12 bg-grad-hero grain overflow-hidden">
+    <div class="relative z-10 flex items-center gap-3">
+      <div class="h-10 w-10 rounded-md bg-grad-emerald grid place-items-center shadow-glow">
+        <i data-lucide="graduation-cap" class="w-5 h-5 text-bg"></i>
+      </div>
+      <div>
+        <div class="font-display text-xl">EduStream</div>
+        <div class="text-[10px] uppercase tracking-[0.22em] text-muted">Pro · Learning Management</div>
+      </div>
+    </div>
+    <div class="relative z-10 max-w-lg space-y-6">
+      <div class="text-[10px] uppercase tracking-[0.3em] text-primary font-mono">Volume IV · Issue 22</div>
+      <h1 class="font-display text-5xl leading-[1.05] text-balance">
+        A serious learning <span class="italic text-primary">platform</span> for serious learners.
+      </h1>
+      <p class="text-muted text-pretty leading-relaxed">
+        Curated curricula, instructor-led studios, measurable outcomes. Built for institutions and
+        ambitious individuals who treat education as infrastructure — not entertainment.
+      </p>
+      <div class="grid grid-cols-3 gap-6 pt-6">
+        <div><div class="font-display text-3xl">42k+</div><div class="text-[11px] uppercase tracking-[0.18em] text-muted mt-1">Active learners</div></div>
+        <div><div class="font-display text-3xl">98%</div><div class="text-[11px] uppercase tracking-[0.18em] text-muted mt-1">Completion rate</div></div>
+        <div><div class="font-display text-3xl">4.9</div><div class="text-[11px] uppercase tracking-[0.18em] text-muted mt-1">Mean rating</div></div>
+      </div>
+    </div>
+    <div class="relative z-10 text-xs text-muted font-mono">© EduStream Pro · Stockholm · Estd. 2019</div>
+  </div>
+
+  <div class="flex items-center justify-center p-6 sm:p-12">
+    <div class="w-full max-w-md">
+      <div class="lg:hidden flex items-center gap-2 mb-8">
+        <div class="h-9 w-9 rounded-md bg-grad-emerald grid place-items-center"><i data-lucide="graduation-cap" class="w-5 h-5 text-bg"></i></div>
+        <div class="font-display text-lg">EduStream Pro</div>
+      </div>
+      <div class="text-[10px] uppercase tracking-[0.3em] text-primary font-mono mb-3">Member access</div>
+      <h2 class="font-display text-3xl mb-2">Enter the studio</h2>
+      <p class="text-muted text-sm mb-8">Sign in as student, teacher, or admin. This is a demo — pick any role to explore.</p>
+
+      <div class="grid grid-cols-3 gap-2 mb-6" id="role-tabs">
+        <button data-role="student" class="btn btn-outline tab-active justify-center">Student</button>
+        <button data-role="teacher" class="btn btn-outline justify-center">Teacher</button>
+        <button data-role="admin"   class="btn btn-outline justify-center">Admin</button>
+      </div>
+
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label class="text-[10px] uppercase tracking-[0.18em] text-muted flex items-center gap-1.5 mb-1.5"><i data-lucide="user" class="w-3 h-3"></i> Display name</label>
+          <input id="login-name" type="text" placeholder="Ada Lovelace" required>
+        </div>
+        <div>
+          <label class="text-[10px] uppercase tracking-[0.18em] text-muted flex items-center gap-1.5 mb-1.5"><i data-lucide="mail" class="w-3 h-3"></i> Email</label>
+          <input id="login-email" type="email" placeholder="you@institution.edu" required>
+        </div>
+        <button type="submit" class="btn btn-primary w-full justify-center">
+          Enter portal <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </form>
+      <button onclick="showView('landing')" class="block mx-auto text-xs text-muted hover:text-ink mt-8 font-mono uppercase tracking-widest">← Back to home</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============= APP SHELL ============= -->
+<section id="view-app" class="view fade-in">
+  <div class="min-h-screen flex bg-grad-editorial">
+    <!-- SIDEBAR -->
+    <aside class="w-64 border-r border-border bg-bg hidden md:flex flex-col">
+      <div class="px-6 py-6 border-b border-border">
+        <div class="flex items-center gap-2.5">
+          <div class="h-9 w-9 rounded-md bg-grad-emerald grid place-items-center shadow-glow"><i data-lucide="graduation-cap" class="w-5 h-5 text-bg"></i></div>
+          <div>
+            <div class="font-display text-lg leading-none">EduStream</div>
+            <div class="text-[10px] uppercase tracking-[0.18em] text-muted mt-1">Pro · LMS</div>
+          </div>
+        </div>
+      </div>
+      <nav class="flex-1 px-3 py-5 space-y-0.5" id="sidebar-nav">
+        <div class="px-3 mb-2 text-[10px] uppercase tracking-[0.2em] text-muted">Workspace</div>
+      </nav>
+      <div class="p-4 border-t border-border">
+        <div class="surface-elevated rounded-lg p-3">
+          <div class="flex items-center gap-2.5">
+            <div id="user-avatar" class="h-9 w-9 rounded-full bg-grad-emerald grid place-items-center text-bg font-semibold text-sm">A</div>
+            <div class="min-w-0 flex-1">
+              <div id="user-name" class="text-sm truncate">User</div>
+              <div id="user-role" class="text-[10px] uppercase tracking-[0.18em] text-primary mt-0.5 flex items-center gap-1"><i data-lucide="sparkles" class="w-3 h-3"></i> student</div>
+            </div>
+          </div>
+          <button onclick="signOut()" class="btn btn-ghost w-full justify-start mt-2 text-xs"><i data-lucide="log-out" class="w-3.5 h-3.5"></i> Sign out</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MOBILE TOPBAR -->
+    <div class="md:hidden fixed top-0 inset-x-0 z-40 border-b border-border bg-bg/95 backdrop-blur">
+      <div class="flex items-center justify-between px-4 h-14">
+        <div class="flex items-center gap-2">
+          <div class="h-8 w-8 rounded bg-grad-emerald grid place-items-center"><i data-lucide="graduation-cap" class="w-4 h-4 text-bg"></i></div>
+          <span class="font-display">EduStream</span>
+        </div>
+        <button onclick="signOut()" class="btn btn-ghost"><i data-lucide="log-out" class="w-4 h-4"></i></button>
+      </div>
+      <div class="flex overflow-x-auto px-2 pb-2 gap-1 scrollbar-thin" id="mobile-nav"></div>
+    </div>
+
+    <main id="page" class="flex-1 min-w-0 md:pt-0 pt-28"></main>
+  </div>
+</section>
+
+<!-- ============= COURSE MODAL ============= -->
+<div id="modal" class="fixed inset-0 z-50 modal-bg hidden grid place-items-start overflow-y-auto p-4 sm:p-8">
+  <div class="w-full max-w-5xl mx-auto surface-elevated rounded-2xl overflow-hidden fade-in" id="modal-body"></div>
+</div>
+
+<script>
+/* ============================================================
+   DATA
+============================================================ */
+const COURSES = [
+  {
+    slug:'advanced-react-architecture',
+    title:'Advanced React Architecture',
+    summary:'Design production-grade React systems with scalable state, performance budgets, and modern rendering patterns.',
+    description:`This intensive program takes engineers beyond hooks and components into the architectural patterns powering today's most demanding React applications. You will architect modular feature boundaries, implement compound components, master Suspense and concurrent rendering, design resilient data layers with TanStack Query, and ship measurably faster interfaces. Each module pairs theory with industrial code reviews drawn from real production codebases.
+
+Topics include: deep render optimization, server components, streaming SSR, advanced TypeScript generics for component APIs, design system construction, accessibility at scale, observability, and incremental migration strategies for legacy estates. By completion, students will be able to lead frontend platform decisions at senior level.`,
+    category:'Engineering', level:'Advanced',
+    hero:'https://images.unsplash.com/photo-1633356122544-f134324a6cee?w=1200',
+    instructor:'Dr. Elena Marsh', instructorTitle:'Principal Frontend Architect',
+    hours:28, rating:4.9, students:4128,
+    learn:[
+      'Architect modular, feature-driven React applications at scale',
+      'Master Suspense, transitions and concurrent rendering',
+      'Design compound components with refined APIs',
+      'Implement render-budget driven performance work',
+      'Lead frontend platform decisions at senior level'
+    ],
+    requirements:['2+ years of professional React experience','Solid TypeScript fundamentals','Comfortable reading large codebases'],
+    lessons:[
+      { title:'Rethinking Component Boundaries', desc:'Why feature-driven architecture beats type-driven folders.', url:'https://www.youtube.com/watch?v=BcVAq3YFiuc', mins:18 },
+      { title:'Compound Components in Depth',    desc:'Designing flexible APIs with implicit state sharing.',     url:'https://www.youtube.com/watch?v=N_WgBU3S9W8', mins:24 },
+      { title:'Concurrent Rendering & Suspense', desc:'Streaming UI, transitions, and the new mental model.',     url:'https://www.youtube.com/watch?v=T8TZQ6k4SLE', mins:32 },
+      { title:'Performance Budgets in Practice', desc:'Measuring, profiling and shipping faster interfaces.',     url:'https://www.youtube.com/watch?v=00RoZflFE34', mins:28 },
+      { title:'Server Components Deep Dive',     desc:'How RSCs change data fetching and bundle composition.',    url:'https://www.youtube.com/watch?v=Fctw7WjmxpU', mins:35 }
+    ]
+  },
+  {
+    slug:'data-science-foundations',
+    title:'Data Science Foundations with Python',
+    summary:'A rigorous introduction to data analysis, statistical reasoning and machine learning with Python.',
+    description:`Built around real datasets from finance, healthcare and policy research, this course develops the mathematical intuition and engineering discipline needed to work as a junior data scientist. You will progress from NumPy and pandas fundamentals through hypothesis testing, regression, and your first supervised learning models with scikit-learn.
+
+The curriculum emphasises reproducible research: every notebook is version-controlled, every result is tested. Capstone projects include a churn prediction model, an A/B test analysis, and an end-to-end ETL pipeline. Graduates leave with a portfolio repository ready for technical interviews.`,
+    category:'Data Science', level:'Beginner',
+    hero:'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1200',
+    instructor:'Prof. Yuki Tanaka', instructorTitle:'Senior Research Scientist',
+    hours:36, rating:4.8, students:8932,
+    learn:['Manipulate real datasets with pandas and NumPy','Reason about uncertainty using core statistics','Train and evaluate honest models with scikit-learn','Build a reproducible portfolio of analyses'],
+    requirements:['Comfortable with high-school algebra','Some prior programming exposure (any language)'],
+    lessons:[
+      { title:'Pandas: The Mental Model',          desc:'Index alignment, vectorisation and method chaining.', url:'https://www.youtube.com/watch?v=vmEHCJofslg', mins:22 },
+      { title:'Statistical Thinking',              desc:'From samples to inference without the jargon.',       url:'https://www.youtube.com/watch?v=xxpc-HPKN28', mins:30 },
+      { title:'Linear Regression from First Principles', desc:'Deriving OLS and implementing it by hand.',     url:'https://www.youtube.com/watch?v=nk2CQITm_eo', mins:26 },
+      { title:'Your First scikit-learn Model',     desc:'Pipelines, cross-validation, and honest evaluation.', url:'https://www.youtube.com/watch?v=0B5eIE_1vpU', mins:28 },
+      { title:'Reproducible Notebooks',            desc:'Version control, environments, and shareable research.', url:'https://www.youtube.com/watch?v=06-AZXmwHjo', mins:20 }
+    ]
+  },
+  {
+    slug:'product-design-systems',
+    title:'Product Design Systems',
+    summary:'Build, document and govern enterprise design systems used by hundreds of product teams.',
+    description:`Design systems are the connective tissue of modern product organisations. This course teaches the craft and the politics — from atomic token architecture and component contracts through to adoption metrics, contribution models, and design ops. You will tear down systems from Shopify Polaris, IBM Carbon and GitHub Primer, and rebuild your own in Figma and code.
+
+Includes hands-on modules on accessibility auditing, theming engines, multi-brand tokenisation, and shipping a versioned component library to npm. Students collaborate in studio reviews modelled on real design crits.`,
+    category:'Design', level:'Intermediate',
+    hero:'https://images.unsplash.com/photo-1561070791-2526d30994b8?w=1200',
+    instructor:'Mira Chen', instructorTitle:'Head of Design Systems, Northwind',
+    hours:22, rating:4.9, students:3210,
+    learn:['Architect a multi-brand semantic token system','Design component APIs that scale across teams','Document a design system that teams actually use','Drive adoption through governance and metrics'],
+    requirements:['Working knowledge of Figma','Some HTML/CSS familiarity'],
+    lessons:[
+      { title:'Tokens: The Atomic Layer',     desc:'Designing semantic, themeable, multi-brand tokens.', url:'https://www.youtube.com/watch?v=wtTmfDS5OnQ', mins:24 },
+      { title:'Component Contracts',          desc:'API design for components that scale across teams.', url:'https://www.youtube.com/watch?v=7GP-1Ko37Pc', mins:26 },
+      { title:'Documentation as Product',     desc:'Why your docs site is the system.',                  url:'https://www.youtube.com/watch?v=eBVOgnD_emI', mins:22 },
+      { title:'Governance & Adoption',        desc:'Driving usage without becoming a bottleneck.',       url:'https://www.youtube.com/watch?v=hG7ev7y7TVo', mins:28 }
+    ]
+  },
+  {
+    slug:'cloud-native-engineering',
+    title:'Cloud Native Engineering',
+    summary:'Containerisation, Kubernetes, observability and platform engineering for production workloads.',
+    description:`A deep, hands-on traversal of the cloud-native stack as it is actually run in industry. You will containerise polyglot services, design Kubernetes deployments with proper resource governance, implement service meshes, ship CI/CD pipelines with GitOps, and instrument everything with OpenTelemetry.
+
+Coursework runs on a managed lab cluster. Final assessment is a full incident-response simulation: you receive a paged alert, diagnose using metrics/logs/traces, perform a controlled rollback, and write the postmortem. Graduates are prepared for SRE and platform engineer roles.`,
+    category:'DevOps', level:'Advanced',
+    hero:'https://images.unsplash.com/photo-1667372393119-3d4c48d07fc9?w=1200',
+    instructor:'Marcus Holloway', instructorTitle:'Staff SRE, formerly at Stripe',
+    hours:32, rating:4.7, students:5640,
+    learn:['Containerise services with production-grade Dockerfiles','Operate Kubernetes deployments confidently','Instrument services with metrics, logs and traces','Run a GitOps delivery pipeline','Lead an incident from page to postmortem'],
+    requirements:['Comfortable on the Linux command line','Basic networking knowledge'],
+    lessons:[
+      { title:'Containers Without the Magic',  desc:'Namespaces, cgroups, and what Docker actually does.',  url:'https://www.youtube.com/watch?v=Utf-A4rODH8', mins:30 },
+      { title:'Kubernetes Core Objects',       desc:'Pods, deployments, services and the reconciliation loop.', url:'https://www.youtube.com/watch?v=PziYflu8cB8', mins:34 },
+      { title:'Observability That Pays Off',   desc:'Metrics, logs, traces — and what to alert on.',        url:'https://www.youtube.com/watch?v=CMrxs-sjqYc', mins:28 },
+      { title:'GitOps with ArgoCD',            desc:'Declarative delivery and safe rollbacks.',             url:'https://www.youtube.com/watch?v=MeU5_k9ssrs', mins:26 },
+      { title:'Incident Response Simulation',  desc:'Diagnosing a paged alert end-to-end.',                 url:'https://www.youtube.com/watch?v=Q5nP7v6L1cU', mins:32 }
+    ]
+  },
+  {
+    slug:'financial-modelling-essentials',
+    title:'Financial Modelling Essentials',
+    summary:'Build investment-grade three-statement, DCF and LBO models from a blank spreadsheet.',
+    description:`Designed in collaboration with practising buy-side analysts, this course walks through the construction of institutional financial models with the discipline expected at top-tier banks and funds. You will master integrated three-statement modelling, sensitivity tables, scenario toggles, discounted cash flow valuation, and a full leveraged buyout with returns waterfall.
+
+Every model is built from a blank workbook — no templates. Submissions are reviewed against a formatting and accuracy rubric used by analyst training programmes. Includes a dedicated module on model auditing and common interview pitfalls.`,
+    category:'Finance', level:'Intermediate',
+    hero:'https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=1200',
+    instructor:'Aisha Rahman', instructorTitle:'Former VP, Goldman Sachs IBD',
+    hours:24, rating:4.8, students:6712,
+    learn:['Build a fully linked three-statement model','Value a company using DCF with sensitivity analysis','Construct a leveraged buyout with returns waterfall','Audit and stress-test institutional models'],
+    requirements:['Comfortable with Excel basics','Familiarity with financial statements helpful'],
+    lessons:[
+      { title:'The Three Statements, Linked',    desc:'Building income, balance sheet and cash flow that tie.', url:'https://www.youtube.com/watch?v=Q0R2mDOPrEY', mins:32 },
+      { title:'Discounted Cash Flow Valuation',  desc:'WACC, terminal value, and sensitivity tables.',          url:'https://www.youtube.com/watch?v=DvB7Y4yOBJk', mins:30 },
+      { title:'Leveraged Buyout Mechanics',      desc:'Sources & uses, debt schedules and IRR waterfalls.',     url:'https://www.youtube.com/watch?v=UI-_yVxA2Bs', mins:35 },
+      { title:'Modelling Best Practice',         desc:'Formatting, error checks and audit-ready workbooks.',    url:'https://www.youtube.com/watch?v=rrCSk6sd-cw', mins:24 }
+    ]
+  },
+  {
+    slug:'intro-to-machine-learning',
+    title:'Introduction to Machine Learning',
+    summary:'A mathematically grounded tour of supervised, unsupervised and reinforcement learning.',
+    description:`This course balances mathematical rigour with practical implementation. Beginning from linear algebra and probability refreshers, you will derive and implement core algorithms: linear and logistic regression, decision trees, support vector machines, k-means, PCA, and a first look at neural networks via PyTorch.
+
+Each unit includes derivations, an implementation from scratch in NumPy, and a comparison to a production library equivalent. The course concludes with a Kaggle-style competition on a real-world dataset, judged on a held-out leaderboard.`,
+    category:'Data Science', level:'Intermediate',
+    hero:'https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=1200',
+    instructor:'Dr. Samuel Okafor', instructorTitle:'Lecturer, Imperial College London',
+    hours:30, rating:4.9, students:11240,
+    learn:['Derive core ML algorithms from first principles','Implement models from scratch in NumPy','Use PyTorch for deep learning fundamentals','Compete in a held-out leaderboard challenge'],
+    requirements:['Linear algebra and probability basics','Python proficiency'],
+    lessons:[
+      { title:'The Bias-Variance Tradeoff',         desc:'Why your model is wrong, and how wrong is acceptable.', url:'https://www.youtube.com/watch?v=EuBBz3bI-aA', mins:26 },
+      { title:'Logistic Regression from Scratch',   desc:'Implementing gradient descent in pure NumPy.',          url:'https://www.youtube.com/watch?v=yIYKR4sgzI8', mins:30 },
+      { title:'Decision Trees and Ensembles',       desc:'From CART to random forests to gradient boosting.',     url:'https://www.youtube.com/watch?v=7VeUPuFGJHk', mins:32 },
+      { title:'Unsupervised Learning',              desc:'k-means, PCA and when to reach for them.',              url:'https://www.youtube.com/watch?v=4b5d3muPQmA', mins:28 },
+      { title:'A First Neural Network',             desc:'Building an MLP in PyTorch.',                           url:'https://www.youtube.com/watch?v=aircAruvnKk', mins:34 }
+    ]
+  }
+];
+
+const FEATURES = [
+  { icon:'book-open', title:'Curated catalog',  body:'Editorial course design with embedded video, structured lessons, and reading lists.' },
+  { icon:'users',     title:'Three roles',      body:'Student, teacher and admin portals — each with focused, role-aware tooling.' },
+  { icon:'award',     title:'Outcome tracking', body:'Per-lesson progress, completion certificates and exportable transcripts.' },
+  { icon:'bar-chart-3', title:'Studio analytics', body:'Instructors see cohort engagement, drop-off and content performance.' }
+];
+
+/* ============================================================
+   STATE (persisted to localStorage)
+============================================================ */
+const LS_KEY = 'edustream_state_v1';
+const state = loadState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch(e){}
+  return {
+    user: null,
+    enrollments: {},          // slug -> { progress: number, completed: [lessonIdx,...] }
+    page: 'overview',
+    selectedSlug: null,
+    activeLesson: 0,
+    teacherCourses: [],       // teacher-added courses
+    adminUsers: [
+      { name:'Ada Lovelace',  email:'ada@edustream.io',  role:'student' },
+      { name:'Linus Hartz',   email:'linus@edustream.io', role:'teacher' },
+      { name:'Marie Okonkwo', email:'marie@edustream.io', role:'admin'  }
+    ]
+  };
+}
+function save() { localStorage.setItem(LS_KEY, JSON.stringify(state)); }
+
+/* ============================================================
+   ROUTING / VIEW SWITCH
+============================================================ */
+function showView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  const el = document.getElementById('view-' + name);
+  if (el) el.classList.add('active');
+  window.scrollTo(0, 0);
+  setTimeout(() => lucide.createIcons(), 0);
+}
+
+function toast(title, desc='') {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-title').textContent = title;
+  document.getElementById('toast-desc').textContent  = desc;
+  t.classList.remove('hidden');
+  setTimeout(() => t.classList.add('hidden'), 2800);
+}
+
+/* ============================================================
+   LANDING : feature grid
+============================================================ */
+function renderFeatures() {
+  document.getElementById('features-grid').innerHTML = FEATURES.map(f => `
+    <div class="surface-elevated rounded-lg p-5 hover:ring-emerald transition-all duration-300">
+      <div class="h-9 w-9 rounded-md grid place-items-center mb-4" style="background:rgba(26,209,154,.15)">
+        <i data-lucide="${f.icon}" class="w-4 h-4 text-primary"></i>
+      </div>
+      <div class="font-display text-lg mb-1">${f.title}</div>
+      <div class="text-sm text-muted">${f.body}</div>
+    </div>`).join('');
+}
+
+/* ============================================================
+   LOGIN
+============================================================ */
+let loginRole = 'student';
+document.querySelectorAll('#role-tabs button').forEach(b => {
+  b.addEventListener('click', () => {
+    loginRole = b.dataset.role;
+    document.querySelectorAll('#role-tabs button').forEach(x => x.classList.remove('tab-active'));
+    b.classList.add('tab-active');
+  });
+});
+document.getElementById('login-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const name  = document.getElementById('login-name').value.trim();
+  const email = document.getElementById('login-email').value.trim();
+  state.user = { name, email, role: loginRole };
+  state.page = 'overview';
+  save();
+  toast('Welcome to EduStream Pro', `Signed in as ${loginRole}.`);
+  enterApp();
+});
+function signOut() {
+  state.user = null; save();
+  showView('landing');
+}
+
+/* ============================================================
+   APP SHELL
+============================================================ */
+function enterApp() {
+  const u = state.user;
+  document.getElementById('user-name').textContent = u.name || u.email;
+  document.getElementById('user-role').innerHTML = `<i data-lucide="sparkles" class="w-3 h-3"></i> ${u.role}`;
+  document.getElementById('user-avatar').textContent = (u.name || u.email).slice(0,1).toUpperCase();
+
+  const links = [
+    { id:'overview',    label:'Overview',    icon:'layout-dashboard', roles:['student','teacher','admin'] },
+    { id:'catalog',     label:'Catalog',     icon:'compass',          roles:['student','teacher','admin'] },
+    { id:'my-learning', label:'My Learning', icon:'library',          roles:['student','teacher','admin'] },
+    { id:'teacher',     label:'Studio',      icon:'book-open',        roles:['teacher','admin'] },
+    { id:'admin',       label:'Admin',       icon:'shield-check',     roles:['admin'] }
+  ].filter(l => l.roles.includes(u.role));
+
+  const navHTML = links.map(l => `
+    <div class="nav-link ${state.page===l.id?'active':''}" onclick="goto('${l.id}')">
+      <i data-lucide="${l.icon}" class="w-4 h-4"></i>${l.label}
+    </div>`).join('');
+  document.getElementById('sidebar-nav').innerHTML =
+    `<div class="px-3 mb-2 text-[10px] uppercase tracking-[0.2em] text-muted">Workspace</div>` + navHTML;
+
+  document.getElementById('mobile-nav').innerHTML = links.map(l => `
+    <button onclick="goto('${l.id}')" class="px-3 py-1.5 rounded-md text-xs whitespace-nowrap border ${state.page===l.id?'tab-active':'border-transparent text-muted'}">${l.label}</button>
+  `).join('');
+
+  showView('app');
+  renderPage();
+}
+
+function goto(p) { state.page = p; save(); enterApp(); }
+
+/* ============================================================
+   PAGES
+============================================================ */
+function renderPage() {
+  const p = state.page;
+  const root = document.getElementById('page');
+  if (p==='overview')    root.innerHTML = pageOverview();
+  if (p==='catalog')     root.innerHTML = pageCatalog();
+  if (p==='my-learning') root.innerHTML = pageMyLearning();
+  if (p==='teacher')     root.innerHTML = pageTeacher();
+  if (p==='admin')       root.innerHTML = pageAdmin();
+  setTimeout(() => lucide.createIcons(), 0);
+}
+
+/* ----- OVERVIEW ----- */
+function pageOverview() {
+  const u = state.user;
+  const enrolledSlugs = Object.keys(state.enrollments);
+  const enrolled = enrolledSlugs.map(s => COURSES.find(c => c.slug===s)).filter(Boolean);
+  const totalHrs = enrolled.reduce((a,c)=>a+c.hours,0);
+  const featured = [...COURSES].sort((a,b)=>b.students-a.students).slice(0,3);
+
+  return `
+  <div class="max-w-6xl mx-auto px-6 py-10 space-y-12 fade-in">
+    <header class="space-y-3">
+      <div class="text-[10px] uppercase tracking-[0.3em] text-primary font-mono">
+        ${u.role==='admin'?'Administrator':u.role==='teacher'?'Instructor':'Student'} dashboard
+      </div>
+      <h1 class="font-display text-4xl md:text-5xl text-balance">
+        Welcome back, <span class="italic text-primary">${u.name || u.email.split('@')[0]}</span>.
+      </h1>
+      <p class="text-muted max-w-2xl">Pick up where you left off, or browse the catalog for a new direction.</p>
+    </header>
+
+    <section class="grid sm:grid-cols-3 gap-4">
+      ${statCard('book-open', 'Courses enrolled', enrolled.length)}
+      ${statCard('clock',     'Curriculum hours', Math.round(totalHrs)+'h')}
+      ${statCard('trending-up','Catalog size',    COURSES.length + state.teacherCourses.length)}
+    </section>
+
+    <section>
+      <div class="flex items-end justify-between mb-5">
+        <div>
+          <div class="text-[10px] uppercase tracking-[0.22em] text-muted font-mono">Continue learning</div>
+          <h2 class="font-display text-2xl mt-1">In progress</h2>
+        </div>
+        <button onclick="goto('my-learning')" class="btn btn-ghost text-xs">All my courses <i data-lucide="arrow-right" class="w-3 h-3"></i></button>
+      </div>
+      ${enrolled.length===0 ? emptyState() : `
+        <div class="grid md:grid-cols-3 gap-4">
+          ${enrolled.slice(0,3).map(c => courseCard(c, true)).join('')}
+        </div>`}
+    </section>
+
+    <section>
+      <div class="flex items-end justify-between mb-5">
+        <div>
+          <div class="text-[10px] uppercase tracking-[0.22em] text-muted font-mono">Editor's picks</div>
+          <h2 class="font-display text-2xl mt-1">Featured this week</h2>
+        </div>
+        <button onclick="goto('catalog')" class="btn btn-ghost text-xs">Full catalog <i data-lucide="arrow-right" class="w-3 h-3"></i></button>
+      </div>
+      <div class="grid md:grid-cols-3 gap-4">
+        ${featured.map(c => courseCard(c, false)).join('')}
+      </div>
+    </section>
+  </div>`;
+}
+
+function statCard(icon, label, value) {
+  return `
+  <div class="surface-elevated rounded-xl p-5 flex items-center gap-4">
+    <div class="h-11 w-11 rounded-md grid place-items-center" style="background:rgba(26,209,154,.15)">
+      <i data-lucide="${icon}" class="w-5 h-5 text-primary"></i>
+    </div>
+    <div>
+      <div class="text-[10px] uppercase tracking-[0.18em] text-muted font-mono">${label}</div>
+      <div class="font-display text-2xl mt-0.5">${value}</div>
+    </div>
+  </div>`;
+}
+
+function emptyState() {
+  return `
+  <div class="surface-elevated rounded-xl p-10 text-center">
+    <i data-lucide="graduation-cap" class="w-8 h-8 mx-auto text-primary mb-3"></i>
+    <div class="font-display text-xl">No courses yet</div>
+    <p class="text-muted text-sm mt-1 mb-5">Enroll in your first course to begin tracking progress.</p>
+    <button onclick="goto('catalog')" class="btn btn-primary">Browse catalog</button>
+  </div>`;
+}
+
+function courseCard(c, withProgress) {
+  const e = state.enrollments[c.slug];
+  return `
+  <div onclick="openCourse('${c.slug}')" class="group surface-elevated rounded-xl overflow-hidden hover:ring-emerald transition-all cursor-pointer">
+    <div class="aspect-video bg-cover bg-center border-b border-border" style="background-image:url(${c.hero})"></div>
+    <div class="p-4">
+      <div class="text-[10px] uppercase tracking-[0.2em] text-primary font-mono">${c.category}</div>
+      <div class="font-display text-lg mt-1 leading-tight">${c.title}</div>
+      <div class="text-xs text-muted mt-2 line-clamp-2">${c.summary}</div>
+      ${withProgress && e ? `
+        <div class="progress mt-3"><div style="width:${e.progress}%"></div></div>
+        <div class="text-[10px] uppercase tracking-[0.18em] text-muted mt-2 font-mono">${e.progress}% complete</div>
+      ` : `
+        <div class="flex items-center justify-between mt-3 text-xs text-muted">
+          <span class="flex items-center gap-1"><i data-lucide="clock" class="w-3 h-3"></i> ${c.hours}h</span>
+          <span class="flex items-center gap-1"><i data-lucide="star" class="w-3 h-3 text-gold"></i> ${c.rating}</span>
+          <span>${c.students.toLocaleString()} enrolled</span>
+        </div>`}
+    </div>
+  </div>`;
+}
+
+/* ----- CATALOG ----- */
+function pageCatalog() {
+  const all = [...COURSES, ...state.teacherCourses];
+  const cats = ['All', ...new Set(all.map(c => c.category))];
+  return `
+  <div class="max-w-7xl mx-auto px-6 py-10 fade-in">
+    <header class="mb-10 space-y-3">
+      <div class="text-[10px] uppercase tracking-[0.3em] text-primary font-mono">Catalog</div>
+      <h1 class="font-display text-4xl md:text-5xl text-balance">Every course, curated.</h1>
+      <p class="text-muted max-w-2xl">${all.length} live courses across engineering, data, design, finance and more.</p>
+    </header>
+
+    <div class="flex flex-wrap items-center gap-2 mb-8">
+      ${cats.map((c,i) => `<button onclick="filterCatalog('${c}')" data-cat="${c}" class="btn btn-outline text-xs ${i===0?'tab-active':''}">${c}</button>`).join('')}
+      <div class="flex-1"></div>
+      <input id="catalog-search" oninput="filterCatalog()" placeholder="Search courses..." class="!w-56 text-sm">
+    </div>
+
+    <div id="catalog-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+      ${all.map(c => courseCard(c, false)).join('')}
+    </div>
+  </div>`;
+}
+let catalogFilterCat = 'All';
+function filterCatalog(cat) {
+  if (cat) {
+    catalogFilterCat = cat;
+    document.querySelectorAll('[data-cat]').forEach(b => b.classList.toggle('tab-active', b.dataset.cat===cat));
+  }
+  const q = (document.getElementById('catalog-search')?.value || '').toLowerCase();
+  const all = [...COURSES, ...state.teacherCourses];
+  const filtered = all.filter(c =>
+    (catalogFilterCat==='All' || c.category===catalogFilterCat) &&
+    (c.title.toLowerCase().includes(q) || c.summary.toLowerCase().includes(q))
+  );
+  document.getElementById('catalog-grid').innerHTML = filtered.map(c => courseCard(c,false)).join('');
+  setTimeout(() => lucide.createIcons(), 0);
+}
+
+/* ----- MY LEARNING ----- */
+function pageMyLearning() {
+  const enrolled = Object.keys(state.enrollments).map(s => COURSES.find(c=>c.slug===s)).filter(Boolean);
+  return `
+  <div class="max-w-6xl mx-auto px-6 py-10 fade-in">
+    <header class="mb-10 space-y-3">
+      <div class="text-[10px] uppercase tracking-[0.3em] text-primary font-mono">My Learning</div>
+      <h1 class="font-display text-4xl text-balance">Your active curriculum.</h1>
+    </header>
+    ${enrolled.length===0 ? emptyState() : `
+      <div class="space-y-3">
+        ${enrolled.map(c => {
+          const e = state.enrollments[c.slug];
+          return `
+          <div onclick="openCourse('${c.slug}')" class="surface-elevated rounded-xl p-4 flex gap-5 items-center cursor-pointer hover:ring-emerald transition-all">
+            <div class="hidden sm:block w-40 h-24 rounded-lg bg-cover bg-center border border-border shrink-0" style="background-image:url(${c.hero})"></div>
+            <div class="flex-1 min-w-0">
+              <div class="text-[10px] uppercase tracking-[0.2em] text-primary font-mono">${c.category}</div>
+              <div class="font-display text-lg mt-0.5">${c.title}</div>
+              <div class="text-xs text-muted mt-1">${c.instructor} · ${c.hours}h</div>
+              <div class="progress mt-3"><div style="width:${e.progress}%"></div></div>
+              <div class="text-[10px] uppercase tracking-[0.18em] text-muted mt-1.5 font-mono">${e.progress}% · ${e.completed.length}/${c.lessons.length} lessons</div>
+            </div>
+            <i data-lucide="chevron-right" class="w-5 h-5 text-muted shrink-0"></i>
+          </div>`;
+        }).join('')}
+      </div>`}
+  </div>`;
+}
+
+/* ----- TEACHER STUDIO ----- */
+function pageTeacher() {
+  const myCourses = state.teacherCourses;
+  const totalStudents = COURSES.reduce((a,c)=>a+c.students,0);
+  return `
+  <div class="max-w-6xl mx-auto px-6 py-10 space-y-10 fade-in">
+    <header class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+      <div class="space-y-3">
+        <div class="text-[10px] uppercase tracking-[0.3em] text-primary font-mono">Instructor Studio</div>
+        <h1 class="font-display text-4xl text-balance">Your teaching workspace.</h1>
+      </div>
+      <button onclick="openTeacherForm()" class="btn btn-primary"><i data-lucide="plus" class="w-4 h-4"></i> New course</button>
+    </header>
+
+    <section class="grid sm:grid-cols-3 gap-4">
+      ${statCard('book-open','Authored courses', myCourses.length + 4)}
+      ${statCard('users','Active students', totalStudents.toLocaleString())}
+      ${statCard('star','Mean rating', '4.85')}
+    </section>
+
+    <section>
+      <h2 class="font-display text-2xl mb-4">My courses</h2>
+      ${myCourses.length===0 ? `
+        <div class="surface-elevated rounded-xl p-8 text-center">
+          <p class="text-muted text-sm">No custom courses yet. Create one to see it here and in the catalog.</p>
+        </div>` : `
+        <div class="grid md:grid-cols-3 gap-4">${myCourses.map(c=>courseCard(c,false)).join('')}</div>`}
+    </section>
+
+    <section>
+      <h2 class="font-display text-2xl mb-4">Cohort engagement</h2>
+      <div class="surface-elevated rounded-xl overflow-hidden">
+        <table class="w-full text-sm">
+          <thead class="bg-bg/50 text-[10px] uppercase tracking-[0.18em] text-muted font-mono">
+            <tr>
+              <th class="text-left px-4 py-3">Course</th>
+              <th class="text-left px-4 py-3">Students</th>
+              <th class="text-left px-4 py-3">Hours</th>
+              <th class="text-left px-4 py-3">Rating</th>
+              <th class="text-left px-4 py-3">Completion</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${COURSES.map(c => `
+              <tr class="border-t border-border">
+                <td class="px-4 py-3 font-display">${c.title}</td>
+                <td class="px-4 py-3 text-muted">${c.students.toLocaleString()}</td>
+                <td class="px-4 py-3 text-muted">${c.hours}h</td>
+                <td class="px-4 py-3"><span class="text-gold">★</span> ${c.rating}</td>
+                <td class="px-4 py-3">
+                  <div class="progress w-32"><div style="width:${60+Math.floor(Math.random()*35)}%"></div></div>
+                </td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>`;
+}
+
+function openTeacherForm() {
+  document.getElementById('modal-body').innerHTML = `
+    <div class="p-8">
+      <div class="flex items-start justify-between mb-6">
+        <div>
+          <div class="text-[10px] uppercase tracking-[0.3em] text-primary font-mono">New course</div>
+          <h2 class="font-display text-3xl mt-2">Create a course</h2>
+        </div>
+        <button onclick="closeModal()" class="btn btn-ghost"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="new-course-form" class="space-y-4">
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div><label class="text-[10px] uppercase tracking-[0.18em] text-muted block mb-1.5">Title</label><input id="nc-title" required></div>
+          <div><label class="text-[10px] uppercase tracking-[0.18em] text-muted block mb-1.5">Category</label><input id="nc-category" required placeholder="e.g. Engineering"></div>
+        </div>
+        <div><label class="text-[10px] uppercase tracking-[0.18em] text-muted block mb-1.5">Summary</label><input id="nc-summary" required></div>
+        <div><label class="text-[10px] uppercase tracking-[0.18em] text-muted block mb-1.5">Description</label><textarea id="nc-desc" required rows="4"></textarea></div>
+        <div><label class="text-[10px] uppercase tracking-[0.18em] text-muted block mb-1.5">Hero image URL</label><input id="nc-hero" required placeholder="https://..."></div>
+        <div><label class="text-[10px] uppercase tracking-[0.18em] text-muted block mb-1.5">YouTube lesson URLs (one per line)</label><textarea id="nc-lessons" rows="4" placeholder="https://www.youtube.com/watch?v=..."></textarea></div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal()" class="btn btn-outline">Cancel</button>
+          <button type="submit" class="btn btn-primary">Publish course</button>
+        </div>
+      </form>
+    </div>`;
+  document.getElementById('modal').classList.remove('hidden');
+  setTimeout(()=>lucide.createIcons(),0);
+  document.getElementById('new-course-form').addEventListener('submit', e=>{
+    e.preventDefault();
+    const lessons = document.getElementById('nc-lessons').value.split('\n').map(l=>l.trim()).filter(Boolean)
+      .map((url,i)=>({ title:`Lesson ${i+1}`, desc:'', url, mins:20 }));
+    const course = {
+      slug:'custom-'+Date.now(),
+      title:document.getElementById('nc-title').value,
+      summary:document.getElementById('nc-summary').value,
+      description:document.getElementById('nc-desc').value,
+      category:document.getElementById('nc-category').value,
+      level:'Intermediate',
+      hero:document.getElementById('nc-hero').value,
+      instructor:state.user.name||state.user.email,
+      instructorTitle:'Instructor',
+      hours: lessons.reduce((a,l)=>a+l.mins,0)/60 || 1,
+      rating:4.7, students:0,
+      learn:[], requirements:[], lessons
+    };
+    state.teacherCourses.push(course); save();
+    closeModal();
+    toast('Course published', `"${course.title}" is live in the catalog.`);
+    renderPage();
+  });
+}
+
+/* ----- ADMIN ----- */
+function pageAdmin() {
+  const enrolledCount = Object.keys(state.enrollments).length;
+  return `
+  <div class="max-w-6xl mx-auto px-6 py-10 space-y-10 fade-in">
+    <header class="space-y-3">
+      <div class="text-[10px] uppercase tracking-[0.3em] text-primary font-mono">Administration</div>
+      <h1 class="font-display text-4xl text-balance">Platform overview.</h1>
+    </header>
+
+    <section class="grid sm:grid-cols-4 gap-4">
+      ${statCard('users','Total users', state.adminUsers.length)}
+      ${statCard('book-open','Courses', COURSES.length + state.teacherCourses.length)}
+      ${statCard('graduation-cap','Active enrollments', enrolledCount)}
+      ${statCard('activity','System health', 'OK')}
+    </section>
+
+    <section>
+      <h2 class="font-display text-2xl mb-4">Users & roles</h2>
+      <div class="surface-elevated rounded-xl overflow-hidden">
+        <table class="w-full text-sm">
+          <thead class="bg-bg/50 text-[10px] uppercase tracking-[0.18em] text-muted font-mono">
+            <tr><th class="text-left px-4 py-3">Name</th><th class="text-left px-4 py-3">Email</th><th class="text-left px-4 py-3">Role</th><th class="text-right px-4 py-3">Actions</th></tr>
+          </thead>
+          <tbody>
+            ${state.adminUsers.map((u,i) => `
+              <tr class="border-t border-border">
+                <td class="px-4 py-3 font-display">${u.name}</td>
+                <td class="px-4 py-3 text-muted">${u.email}</td>
+                <td class="px-4 py-3">
+                  <select onchange="changeRole(${i}, this.value)" class="!w-32 !py-1 text-xs">
+                    <option ${u.role==='student'?'selected':''}>student</option>
+                    <option ${u.role==='teacher'?'selected':''}>teacher</option>
+                    <option ${u.role==='admin'?'selected':''}>admin</option>
+                  </select>
+                </td>
+                <td class="px-4 py-3 text-right">
+                  <button onclick="removeUser(${i})" class="btn btn-ghost text-xs"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                </td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="font-display text-2xl mb-4">Course performance</h2>
+      <div class="grid md:grid-cols-2 gap-4">
+        ${COURSES.slice(0,4).map(c => `
+          <div class="surface-elevated rounded-xl p-5">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <div class="text-[10px] uppercase tracking-[0.2em] text-primary font-mono">${c.category}</div>
+                <div class="font-display text-lg">${c.title}</div>
+              </div>
+              <div class="text-right">
+                <div class="font-display text-xl">${c.students.toLocaleString()}</div>
+                <div class="text-[10px] uppercase tracking-[0.18em] text-muted font-mono">enrolled</div>
+              </div>
+            </div>
+            <div class="progress"><div style="width:${50+Math.floor(Math.random()*45)}%"></div></div>
+          </div>`).join('')}
+      </div>
+    </section>
+  </div>`;
+}
+function changeRole(i, r) { state.adminUsers[i].role = r; save(); toast('Role updated'); }
+function removeUser(i)    { state.adminUsers.splice(i,1); save(); renderPage(); }
+
+/* ============================================================
+   COURSE DETAIL MODAL
+============================================================ */
+function findCourse(slug) {
+  return COURSES.find(c=>c.slug===slug) || state.teacherCourses.find(c=>c.slug===slug);
+}
+function youTubeId(url) {
+  try {
+    const u = new URL(url);
+    if (u.hostname.includes('youtu.be')) return u.pathname.slice(1);
+    return u.searchParams.get('v');
+  } catch { return null; }
+}
+
+function openCourse(slug) {
+  state.selectedSlug = slug;
+  state.activeLesson = 0;
+  renderCourseDetail();
+  document.getElementById('modal').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal() {
+  document.getElementById('modal').classList.add('hidden');
+  document.body.style.overflow = '';
+}
+document.getElementById('modal').addEventListener('click', e => {
+  if (e.target.id==='modal') closeModal();
+});
+
+function renderCourseDetail() {
+  const c = findCourse(state.selectedSlug);
+  if (!c) return;
+  const enrolled = !!state.enrollments[c.slug];
+  const enrollment = state.enrollments[c.slug] || { progress:0, completed:[] };
+  const lesson = c.lessons[state.activeLesson] || c.lessons[0];
+  const vid = lesson ? youTubeId(lesson.url) : null;
+
+  document.getElementById('modal-body').innerHTML = `
+    <!-- Hero -->
+    <div class="relative h-56 sm:h-72 bg-cover bg-center" style="background-image:url(${c.hero})">
+      <div class="absolute inset-0" style="background:linear-gradient(180deg,rgba(11,16,20,.2) 0%,rgba(11,16,20,.95) 100%)"></div>
+      <button onclick="closeModal()" class="absolute top-4 right-4 btn btn-outline !p-2"><i data-lucide="x" class="w-4 h-4"></i></button>
+      <div class="absolute bottom-0 left-0 right-0 p-6 sm:p-8">
+        <div class="flex flex-wrap items-center gap-2 mb-3">
+          <span class="badge bg-primary text-bg">${c.category}</span>
+          <span class="badge text-muted border border-border">${c.level}</span>
+          <span class="text-xs text-muted flex items-center gap-1"><i data-lucide="clock" class="w-3 h-3"></i> ${c.hours}h</span>
+          <span class="text-xs text-muted flex items-center gap-1"><i data-lucide="star" class="w-3 h-3 text-gold"></i> ${c.rating} · ${c.students.toLocaleString()} students</span>
+        </div>
+        <h1 class="font-display text-3xl sm:text-4xl text-balance">${c.title}</h1>
+        <div class="text-sm text-muted mt-2">${c.instructor} · ${c.instructorTitle}</div>
+      </div>
+    </div>
+
+    <!-- Body -->
+    <div class="p-6 sm:p-8 grid lg:grid-cols-3 gap-8">
+      <!-- Main -->
+      <div class="lg:col-span-2 space-y-8">
+        ${enrolled && vid ? `
+          <div>
+            <div class="text-[10px] uppercase tracking-[0.22em] text-muted font-mono mb-2">Now playing · Lesson ${state.activeLesson+1}</div>
+            <div class="aspect-video rounded-lg overflow-hidden border border-border bg-bg">
+              <iframe class="w-full h-full" src="https://www.youtube.com/embed/${vid}?rel=0&modestbranding=1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+            <div class="mt-3 flex items-start justify-between gap-4">
+              <div>
+                <div class="font-display text-xl">${lesson.title}</div>
+                <div class="text-sm text-muted mt-1">${lesson.desc || ''}</div>
+              </div>
+              <button onclick="toggleComplete(${state.activeLesson})" class="btn ${enrollment.completed.includes(state.activeLesson)?'btn-outline':'btn-primary'} shrink-0">
+                <i data-lucide="${enrollment.completed.includes(state.activeLesson)?'check-circle-2':'circle'}" class="w-4 h-4"></i>
+                ${enrollment.completed.includes(state.activeLesson)?'Completed':'Mark complete'}
+              </button>
+            </div>
+          </div>` : ''}
+
+        <div>
+          <div class="text-[10px] uppercase tracking-[0.22em] text-muted font-mono mb-2">About this course</div>
+          <h2 class="font-display text-2xl mb-3">Programme overview</h2>
+          <div class="prose-style text-pretty text-ink/90 leading-relaxed whitespace-pre-line">${c.description}</div>
+        </div>
+
+        ${c.learn?.length ? `
+        <div>
+          <div class="text-[10px] uppercase tracking-[0.22em] text-muted font-mono mb-2">Outcomes</div>
+          <h2 class="font-display text-2xl mb-3">What you'll learn</h2>
+          <ul class="grid sm:grid-cols-2 gap-2">
+            ${c.learn.map(l=>`<li class="flex gap-2 text-sm"><i data-lucide="check" class="w-4 h-4 text-primary mt-0.5 shrink-0"></i><span>${l}</span></li>`).join('')}
+          </ul>
+        </div>` : ''}
+
+        ${c.requirements?.length ? `
+        <div>
+          <div class="text-[10px] uppercase tracking-[0.22em] text-muted font-mono mb-2">Requirements</div>
+          <h2 class="font-display text-2xl mb-3">Before you begin</h2>
+          <ul class="space-y-1 text-sm">
+            ${c.requirements.map(r=>`<li class="flex gap-2"><span class="text-primary">·</span><span>${r}</span></li>`).join('')}
+          </ul>
+        </div>` : ''}
+      </div>
+
+      <!-- Side: curriculum -->
+      <aside class="space-y-4">
+        <div class="surface-elevated rounded-xl p-4">
+          ${enrolled ? `
+            <div class="text-[10px] uppercase tracking-[0.22em] text-muted font-mono">Your progress</div>
+            <div class="font-display text-2xl mt-1">${enrollment.progress}%</div>
+            <div class="progress mt-2"><div style="width:${enrollment.progress}%"></div></div>
+            <div class="text-xs text-muted mt-2">${enrollment.completed.length} of ${c.lessons.length} lessons</div>
+          ` : `
+            <div class="text-[10px] uppercase tracking-[0.22em] text-muted font-mono">Free for members</div>
+            <div class="font-display text-3xl mt-1">Enroll now</div>
+            <p class="text-xs text-muted mt-2">Get full access to ${c.lessons.length} lessons and ${c.hours} hours of curriculum.</p>
+            <button onclick="enroll('${c.slug}')" class="btn btn-primary w-full justify-center mt-4"><i data-lucide="graduation-cap" class="w-4 h-4"></i> Enroll in course</button>
+          `}
+        </div>
+
+        <div class="surface-elevated rounded-xl overflow-hidden">
+          <div class="px-4 py-3 border-b border-border flex items-center justify-between">
+            <div class="font-display">Curriculum</div>
+            <div class="text-xs text-muted">${c.lessons.length} lessons</div>
+          </div>
+          <div class="divide-y divide-border max-h-[28rem] overflow-y-auto scrollbar-thin">
+            ${c.lessons.map((l,i) => {
+              const done = enrollment.completed?.includes(i);
+              return `
+              <div onclick="${enrolled?`playLesson(${i})`:`enrollAndPlay('${c.slug}',${i})`}" class="lesson-row p-4 flex gap-3 items-start ${state.activeLesson===i && enrolled ? 'playing':''}">
+                <div class="h-7 w-7 rounded-full grid place-items-center text-xs font-mono shrink-0 ${done?'bg-primary text-bg':'bg-secondary text-muted border border-border'}" style="${done?'':'background:#1f2a33'}">${done?'✓':i+1}</div>
+                <div class="flex-1 min-w-0">
+                  <div class="text-sm font-medium truncate">${l.title}</div>
+                  <div class="text-xs text-muted line-clamp-2 mt-0.5">${l.desc || ''}</div>
+                  <div class="flex items-center gap-3 mt-1.5 text-[10px] uppercase tracking-[0.18em] text-muted font-mono">
+                    <span class="flex items-center gap-1"><i data-lucide="play" class="w-3 h-3"></i> YouTube</span>
+                    <span>${l.mins} min</span>
+                  </div>
+                </div>
+              </div>`;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="surface-elevated rounded-xl p-4">
+          <div class="text-[10px] uppercase tracking-[0.22em] text-muted font-mono mb-3">Resources</div>
+          <div class="space-y-2">
+            ${c.lessons.map((l,i) => `
+              <a href="${l.url}" target="_blank" rel="noopener" class="flex items-center gap-2 text-xs text-muted hover:text-primary transition-colors">
+                <i data-lucide="external-link" class="w-3 h-3 shrink-0"></i>
+                <span class="truncate">${l.title}</span>
+              </a>`).join('')}
+          </div>
+        </div>
+      </aside>
+    </div>
+  `;
+  setTimeout(()=>lucide.createIcons(),0);
+}
+
+function enroll(slug) {
+  state.enrollments[slug] = state.enrollments[slug] || { progress:0, completed:[] };
+  save();
+  toast('Enrolled', 'Course added to My Learning.');
+  renderCourseDetail();
+}
+function enrollAndPlay(slug, idx) { enroll(slug); state.activeLesson = idx; renderCourseDetail(); }
+function playLesson(idx) { state.activeLesson = idx; renderCourseDetail(); }
+function toggleComplete(idx) {
+  const c = findCourse(state.selectedSlug);
+  const e = state.enrollments[c.slug];
+  if (e.completed.includes(idx)) e.completed = e.completed.filter(x=>x!==idx);
+  else e.completed.push(idx);
+  e.progress = Math.round((e.completed.length / c.lessons.length) * 100);
+  save();
+  renderCourseDetail();
+}
+
+/* ============================================================
+   BOOT
+============================================================ */
+renderFeatures();
+if (state.user) enterApp();
+else showView('landing');
+lucide.createIcons();
+</script>
+</body>
+</html>
